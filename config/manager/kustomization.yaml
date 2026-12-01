@@ -3,6 +3,6 @@ resources:
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 images:
-- digest: sha256:923223e6b87dbc60b31d78a7c0f7448981bce1a6a67e5fabb07f8c256c8c8a24
+- digest: sha256:1115c5801a59afb8bc95f1de10e680e9a733c9349bb3104f60ca2a46a5003380
   name: operator
   newName: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator
