@@ -140,12 +140,15 @@ func ConvertOpenSSLCurveToIANA(openSSLCurve string) (string, bool) {
 
 // TLSProfileToFlags converts a TLSSecurityProfile to --tls-min-version, --tls-cipher-suites,
 // and --tls-curve-preferences flag values.
-// Returns empty strings if the profile is nil (use Go defaults).
+// A nil profile means the APIServer CR does not set one, which OpenShift treats as
+// Intermediate. Operands require --tls-min-version, so the Intermediate min version and
+// ciphers are returned. Curves stay empty so Go defaults apply (ML-KEM enabled).
 func TLSProfileToFlags(profile *configv1.TLSSecurityProfile) (minVersion, cipherSuites, curves string) {
 	logger := log.Log.WithName("tls")
 
 	if profile == nil {
-		return "", "", ""
+		minVersion, cipherSuites, _ = TLSProfileToFlags(&configv1.TLSSecurityProfile{Type: configv1.TLSProfileIntermediateType})
+		return minVersion, cipherSuites, ""
 	}
 
 	var spec *configv1.TLSProfileSpec

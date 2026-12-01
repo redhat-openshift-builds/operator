@@ -158,6 +158,12 @@ rules:
   verbs:
   - update
 - apiGroups:
+  - authorization.k8s.io
+  resources:
+  - subjectaccessreviews
+  verbs:
+  - create
+- apiGroups:
   - cert-manager.io
   resourceNames:
   - shipwright-build-webhook-cert

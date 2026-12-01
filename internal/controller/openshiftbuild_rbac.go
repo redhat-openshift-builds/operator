@@ -10,6 +10,9 @@ package controller
 //+kubebuilder:rbac:groups="",resources=endpoints,verbs=get;list;watch
 //+kubebuilder:rbac:groups=security.openshift.io,resources=securitycontextconstraints,resourceNames=privileged,verbs=use
 //+kubebuilder:rbac:groups=rbac.authorization.k8s.io,resources=clusterroles;clusterrolebindings;roles;rolebindings,verbs=get;list;create;update;delete;watch
+// The operator creates the csi-driver-shared-resource ClusterRole, which grants subjectaccessreviews create.
+// Kubernetes only lets it grant permissions it holds itself, and resourceNames cannot scope escalate/bind on create.
+//+kubebuilder:rbac:groups=authorization.k8s.io,resources=subjectaccessreviews,verbs=create
 //+kubebuilder:rbac:groups="",resources=services;events,verbs=get;list;watch;create;update;patch;delete
 //+kubebuilder:rbac:groups=apps,resources=daemonsets,verbs=get;list;create;update;delete;watch
 //+kubebuilder:rbac:groups=apps,resources=deployments,verbs=get;list;create;update;delete;watch
