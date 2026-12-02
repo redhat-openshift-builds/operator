@@ -71,7 +71,7 @@ spec:
           - name: PLATFORM
             value: "openshift"
           - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD
-            value: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel9@sha256:eb240af0ee46ac8d9d9ab3f96d4fb45af383148a73b8d85d689f321cb2fe4e5c
+            value: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel9@sha256:ebb4ce6db35da208cc6838a8c60c99c742ba30e61c3dc5505bdbf8f77f2f7fc8
           - name: IMAGE_SHIPWRIGHT_GIT_CONTAINER_IMAGE
             value: registry.redhat.io/openshift-builds/openshift-builds-git-cloner-rhel9@sha256:20fd1a0c46782058e57e345b086bb2fd50355b0d71d5fdbf44b6ccdf69035278
           - name: IMAGE_SHIPWRIGHT_IMAGE_PROCESSING_CONTAINER_IMAGE
