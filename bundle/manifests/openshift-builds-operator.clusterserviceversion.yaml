@@ -726,7 +726,7 @@ spec:
                       - name: IMAGE_SHIPWRIGHT_IMAGE_PROCESSING_CONTAINER_IMAGE
                         value: registry.redhat.io/openshift-builds/openshift-builds-image-processing-rhel9@sha256:6ac83491b6558e0a5753f8fd314fbc6220355b688cf6f40681388b48faa44435
                       - name: IMAGE_SHIPWRIGHT_BUNDLE_CONTAINER_IMAGE
-                        value: registry.redhat.io/openshift-builds/openshift-builds-image-bundler-rhel9@sha256:e73f34870959ad226f19d2311c5e734daf517d802a85153a0ab9eeef55180260
+                        value: registry.redhat.io/openshift-builds/openshift-builds-image-bundler-rhel9@sha256:f2730e95cc509e81448f9ef0122a2b50cb1974d08faba36c91421fe64a8b0b26
                       - name: IMAGE_SHIPWRIGHT_WAITER_CONTAINER_IMAGE
                         value: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel9@sha256:c296deb0d606f75e00b4db747e882ee3fb9bc55371f0176bbed7ca3fe82e38ac
                       - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK
@@ -834,7 +834,7 @@ spec:
       name: OPENSHIFT_BUILDS_GIT_CLONER
     - image: registry.redhat.io/openshift-builds/openshift-builds-image-processing-rhel9@sha256:6ac83491b6558e0a5753f8fd314fbc6220355b688cf6f40681388b48faa44435
       name: OPENSHIFT_BUILDS_IMAGE_PROCESSING
-    - image: registry.redhat.io/openshift-builds/openshift-builds-image-bundler-rhel9@sha256:e73f34870959ad226f19d2311c5e734daf517d802a85153a0ab9eeef55180260
+    - image: registry.redhat.io/openshift-builds/openshift-builds-image-bundler-rhel9@sha256:f2730e95cc509e81448f9ef0122a2b50cb1974d08faba36c91421fe64a8b0b26
       name: OPENSHIFT_BUILDS_IMAGE_BUNDLER
     - image: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel9@sha256:c296deb0d606f75e00b4db747e882ee3fb9bc55371f0176bbed7ca3fe82e38ac
       name: OPENSHIFT_BUILDS_WAITER
