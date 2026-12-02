@@ -1,4 +1,4 @@
-FROM registry.redhat.io/ubi10/go-toolset@sha256:b9f867772f02ef0c8167b1ac327b615c9c6b06be16f5a42ea322597633d1d25e AS builder
+FROM registry.redhat.io/ubi10/go-toolset@sha256:02110e644abc86921c5f96128c59531652482d950f5196a2d421e116d8834627 AS builder
 
 USER 1001
 
