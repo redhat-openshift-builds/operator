@@ -25,9 +25,32 @@ func (tp *TektonResult) SetDefaults(ctx context.Context) {
 	if tp.Spec.TLSHostnameOverride != "" {
 		tp.Spec.TLSHostnameOverride = ""
 	}
+	tp.Spec.Result.setPerformanceDefaults()
 }
 
 // Sets default values of Result
 func (c *Result) setDefaults() {
-	// TODO: Set the other default values for Result
+	// Set default values for route configuration
+	if c.RouteEnabled == nil {
+		// Default to true for OpenShift platforms to automatically create routes
+		enabled := IsOpenShiftPlatform()
+		c.RouteEnabled = &enabled
+	}
+
+	if c.RouteTLSTermination == "" {
+		c.RouteTLSTermination = "reencrypt"
+	}
+
+	c.setPerformanceDefaults()
+}
+
+func (c *Result) setPerformanceDefaults() {
+	// Statefulset Ordinals
+	// if StatefulSet Ordinals mode, buckets should be equal to replicas
+	if c.Performance.StatefulsetOrdinals != nil && *c.Performance.StatefulsetOrdinals {
+		if c.Performance.Replicas != nil && *c.Performance.Replicas > 1 {
+			replicas := uint(*c.Performance.Replicas)
+			c.Performance.Buckets = &replicas
+		}
+	}
 }
