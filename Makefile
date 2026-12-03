@@ -241,14 +241,14 @@ CONTROLLER_TOOLS_VERSION ?= v0.22.0
 #ENVTEST_VERSION ?= release-0.20
 
 ## Upstream Sources
-SHIPWRIGHT_OPERATOR_RELEASE ?= v0.18.0
+SHIPWRIGHT_OPERATOR_RELEASE ?= v0.20.0
 SHIPWRIGHT_OPERATOR_SOURCE ?= https://raw.githubusercontent.com/shipwright-io/operator/refs/tags/$(SHIPWRIGHT_OPERATOR_RELEASE)
-SHIPWRIGHT_BUILD_RELEASE ?= v0.18.0
+SHIPWRIGHT_BUILD_RELEASE ?= v0.22.0
 SHIPWRIGHT_BUILD_SOURCE ?= https://github.com/shipwright-io/build/releases/download/$(SHIPWRIGHT_BUILD_RELEASE)
 
 # ClusterBuildStrategy Sources
 STRATEGIES = buildah buildpacks buildpacks-extender source-to-image
-STRATEGY_SOURCE ?= https://raw.githubusercontent.com/redhat-openshift-builds/strategy-catalog/refs/heads/main/clusterbuildstrategy
+STRATEGY_SOURCE ?= https://raw.githubusercontent.com/redhat-openshift-builds/strategies/refs/heads/main/clusterbuildstrategy
 
 .PHONY: yq
 yq: $(YQ) ## Download yq locally if necessary.
@@ -292,7 +292,7 @@ endif
 endif
 
 .PHONY: bundle
-bundle: manifests kustomize operator-sdk yq strategy-catalog ## Generate bundle manifests and metadata, then validate generated files.
+bundle: manifests kustomize operator-sdk yq update-strategies ## Generate bundle manifests and metadata, then validate generated files.
 	$(OPERATOR_SDK) generate kustomize manifests --interactive=false -q
 	cd config/manager && $(KUSTOMIZE) edit set image operator=$(IMG)
 	$(KUSTOMIZE) build config/manifests | $(OPERATOR_SDK) generate bundle $(BUNDLE_GEN_FLAGS)
@@ -379,9 +379,9 @@ catalog-deploy: kustomize ## Deploy the catalog image to the cluster.
 	$(KUSTOMIZE) build config/olm | $(KUBECTL) apply -f -
 
 # Fetch the latest ClusterBuildStrategy from github.com/redhat-openshift-builds/strategy-catalog
-.PHONY: strategy-catalog
-strategy-catalog:
-	@echo "Updating ClusterBuildStrategy from redhat-openshift-builds/strategy-catalog..."
+.PHONY: update-strategies
+update-strategies:
+	@echo "Updating ClusterBuildStrategy from redhat-openshift-builds/strategies/..."
 	@cd config/shipwright/build/strategy && \
 	$(foreach s, $(STRATEGIES), \
 		echo "Fetching $s.yaml..." && \

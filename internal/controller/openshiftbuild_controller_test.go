@@ -36,6 +36,7 @@ import (
 	"github.com/redhat-openshift-builds/operator/internal/sharedresource"
 	shipwrightbuild "github.com/redhat-openshift-builds/operator/internal/shipwright/build"
 	"k8s.io/apimachinery/pkg/api/errors"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -180,6 +181,10 @@ func (f *failingStatusWriter) Patch(ctx context.Context, obj client.Object, patc
 	return fmt.Errorf("injected status patch failure")
 }
 
+func (f *failingStatusWriter) Apply(ctx context.Context, obj runtime.ApplyConfiguration, opts ...client.SubResourceApplyOption) error {
+	return fmt.Errorf("injected status apply failure")
+}
+
 type failingWriteClient struct {
 	client.Client
 }
@@ -214,7 +219,10 @@ var _ = Describe("Main Operator Controller with Sub-Reconciler Failure", func() 
 				Logger:         ctrl.Log.WithName("test-openshiftbuild-reconciler"),
 				APIReader:      k8sClient,
 				SharedResource: &sharedresource.SharedResource{},
-				Shipwright:     shipwrightbuild.New(k8sClient, CRNamespace),
+				// Use a fresh client whose writes always fail, so the Shipwright step fails regardless of
+				// what other specs already created in the shared envtest cluster. With a real client this
+				// step can succeed, and Reconcile then reaches the unset NetworkPolicy and panics.
+				Shipwright: shipwrightbuild.New(&failingWriteClient{Client: fake.NewClientBuilder().WithScheme(testEnv.Scheme).Build()}, CRNamespace),
 			}
 
 			cr := &operatorv1alpha1.OpenShiftBuild{

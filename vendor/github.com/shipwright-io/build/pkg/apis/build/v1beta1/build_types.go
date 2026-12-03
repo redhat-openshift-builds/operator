@@ -37,6 +37,8 @@ const (
 	SpecEnvNameCanNotBeBlank BuildReason = "SpecEnvNameCanNotBeBlank"
 	// SpecEnvOnlyOneOfValueOrValueFromMustBeSpecified indicates that both value and valueFrom were specified
 	SpecEnvOnlyOneOfValueOrValueFromMustBeSpecified BuildReason = "SpecEnvOnlyOneOfValueOrValueFromMustBeSpecified"
+	// SpecEnvNameForbidden indicates that an environment variable name is on the security blocklist
+	SpecEnvNameForbidden BuildReason = "SpecEnvNameForbidden"
 	// RuntimePathsCanNotBeEmpty indicates that the spec.runtime feature is used but the paths were not specified
 	RuntimePathsCanNotBeEmpty BuildReason = "RuntimePathsCanNotBeEmpty"
 	// RestrictedParametersInUse indicates the definition of reserved shipwright parameters
@@ -87,6 +89,15 @@ const (
 	SchedulerNameNotValid BuildReason = "SchedulerNameNotValid"
 	// RuntimeClassNameNotValid indicates that the RuntimeClassName is not valid
 	RuntimeClassNameNotValid BuildReason = "RuntimeClassNameNotValid"
+	// NodeSelectorPlatformConflict indicates that nodeSelector contains kubernetes.io/os or kubernetes.io/arch
+	// which conflicts with output platform scheduling
+	NodeSelectorPlatformConflict BuildReason = "NodeSelectorPlatformConflict"
+	// InvalidPlatform indicates a platform entry has invalid or empty fields, or a duplicate entry
+	InvalidPlatform BuildReason = "InvalidPlatform"
+	// ExecutorNotPipelineRun indicates multi-arch builds require PipelineRun executor mode
+	ExecutorNotPipelineRun BuildReason = "ExecutorNotPipelineRun"
+	// NodePlatformNotFound indicates no schedulable node was found for a requested platform
+	NodePlatformNotFound BuildReason = "NodePlatformNotFound"
 	// AllValidationsSucceeded indicates a Build was successfully validated
 	AllValidationsSucceeded = "all validations succeeded"
 )
@@ -117,6 +128,8 @@ const (
 
 	// AnnotationBuildRefSecret is an annotation that tells the Build Controller to reconcile on
 	// events of the secret only if is referenced by a Build in the same namespace
+	//
+	// Deprecated: this annotation is no longer required and has no effect.
 	AnnotationBuildRefSecret = BuildDomain + "/referenced.secret"
 
 	// AnnotationBuildVerifyRepository tells the Build Controller to check a remote repository. If the annotation is not set
@@ -205,6 +218,15 @@ type BuildSpec struct {
 	// RuntimeClassName specifies the RuntimeClass to be used to run the Pod
 	// +optional
 	RuntimeClassName *string `json:"runtimeClassName,omitempty"`
+
+	// HostUsers controls whether the build pod uses the host's user namespace.
+	// Set it to false to run the build pod in its own user namespace, which
+	// requires Kubernetes user namespace support on the cluster nodes.
+	// More info: https://kubernetes.io/docs/concepts/workloads/pods/user-namespaces/
+	// The Build value takes precedence over the BuildStrategy value, except that
+	// it cannot set true when the BuildStrategy sets false.
+	// +optional
+	HostUsers *bool `json:"hostUsers,omitempty"`
 }
 
 // BuildVolume is a volume that will be mounted in build pod during build step
@@ -271,6 +293,18 @@ type VulnerabilityScanOptions struct {
 	Ignore *VulnerabilityIgnoreOptions `json:"ignore,omitempty"`
 }
 
+// ImagePlatform describes the operating system and CPU architecture
+// of a container image, following the OCI image index specification.
+type ImagePlatform struct {
+	// OS is the operating system of the image platform (e.g. "linux").
+	// +required
+	OS string `json:"os"`
+
+	// Arch is the CPU architecture of the image platform (e.g. "amd64", "arm64", "s390x", "ppc64le").
+	// +required
+	Arch string `json:"arch"`
+}
+
 // Image refers to an container image with credentials
 type Image struct {
 	// Image is the reference of the image.
@@ -289,11 +323,13 @@ type Image struct {
 	// Annotations references the additional annotations to be applied on the image
 	//
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self.all(k, k != '' && !k.contains('='))",message="annotation keys must not be empty and must not contain '='"
 	Annotations map[string]string `json:"annotations,omitempty"`
 
 	// Labels references the additional labels to be applied on the image
 	//
 	// +optional
+	// +kubebuilder:validation:XValidation:rule="self.all(k, k != '' && !k.contains('='))",message="label keys must not be empty and must not contain '='"
 	Labels map[string]string `json:"labels,omitempty"`
 
 	// VulnerabilityScan provides configurations about running a scan for your generated image
@@ -310,6 +346,16 @@ type Image struct {
 	//
 	// +optional
 	Timestamp *string `json:"timestamp,omitempty"`
+
+	// Platforms is the list of OS and CPU architecture combinations to build for.
+	// When non-empty, the build controller orchestrates parallel builds for each
+	// platform and assembles the results into an OCI image index (manifest list).
+	//
+	// +listType=map
+	// +listMapKey=os
+	// +listMapKey=arch
+	// +optional
+	Platforms []ImagePlatform `json:"platforms,omitempty"`
 }
 
 // BuildStatus defines the observed state of Build

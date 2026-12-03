@@ -47,7 +47,7 @@ spec:
   - name: unit-test-command
     value: make test
   - name: unit-test-revision
-    value: "101e48ca34e5d0d2353735b6261da82236af1e92"
+    value: "9c98a2541349ff441ab086dab1b41c9c0f3543b1"
   - name: upload-codecov
     value: "true"
   - name: codecov-token-secret

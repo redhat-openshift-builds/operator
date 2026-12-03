@@ -18,11 +18,114 @@ package v1alpha1
 
 import (
 	"context"
+	"reflect"
 	"strings"
 
 	"knative.dev/pkg/logging"
 	"knative.dev/pkg/ptr"
 )
+
+// MigrateScheduler copies the deprecated scheduler configuration to kueue.
+// An explicitly configured kueue field takes precedence.
+func (spec *TektonConfigSpec) MigrateScheduler() bool {
+	if reflect.DeepEqual(spec.Scheduler, Scheduler{}) {
+		return false
+	}
+	// CRD defaulting can populate the fleet manager before legacy migration.
+	kueue := spec.Kueue
+	if kueue.FleetManager == FleetManagerManual {
+		kueue.FleetManager = ""
+	}
+	if reflect.DeepEqual(kueue, Kueue{}) {
+		spec.Kueue = spec.Scheduler.ToKueue()
+	}
+	spec.Scheduler = Scheduler{}
+	return true
+}
+
+// migrateNamespaceSyncParams reads the legacy stringly-typed spec.params entries
+// (createRbacResource, createCABundleConfigMaps, legacyPipelineRbac) and populates
+// the equivalent typed fields in spec.platforms.openshift.namespaceSync, then removes
+// the migrated params from the slice. Params that are already absent are left at their
+// typed-field defaults (true). This runs only on OpenShift.
+//
+// Original semantics (preserved here):
+//   - createRbacResource=false  → master RBAC switch off; disables SA, SCC RoleBinding,
+//     AND edit RoleBinding, regardless of legacyPipelineRbac.
+//   - createCABundleConfigMaps=false → disables CA bundle ConfigMaps only.
+//   - legacyPipelineRbac=false → disables edit RoleBinding, but only when
+//     createRbacResource is true (or absent).
+func migrateNamespaceSyncParams(tc *TektonConfig) {
+	if tc.Spec.Platforms.OpenShift == nil {
+		return
+	}
+	ns := tc.Spec.Platforms.OpenShift.NamespaceSync
+
+	// First pass: resolve the master RBAC switch so that its precedence over
+	// legacyPipelineRbac is respected regardless of param ordering in the slice.
+	masterRBACEnabled := true
+	for _, p := range tc.Spec.Params {
+		if p.Name == "createRbacResource" && p.Value == "false" {
+			masterRBACEnabled = false
+			break
+		}
+	}
+
+	remaining := tc.Spec.Params[:0]
+	for _, p := range tc.Spec.Params {
+		switch p.Name {
+		case "createRbacResource":
+			if ns.CreatePipelineSA == nil {
+				ns.CreatePipelineSA = ptr.Bool(masterRBACEnabled)
+			}
+			if !masterRBACEnabled {
+				// createRbacResource=false disabled all per-namespace RBAC in the
+				// old implementation. Carry that forward to the typed fields.
+				if ns.CreateSCCRoleBinding == nil {
+					ns.CreateSCCRoleBinding = ptr.Bool(false)
+				}
+				if ns.CreateEditRoleBinding == nil {
+					ns.CreateEditRoleBinding = ptr.Bool(false)
+				}
+			}
+		case "createCABundleConfigMaps":
+			if ns.CreateCABundles == nil {
+				ns.CreateCABundles = ptr.Bool(p.Value != "false")
+			}
+		case "legacyPipelineRbac":
+			// legacyPipelineRbac only had effect when createRbacResource was
+			// enabled; the master switch took precedence when it was false.
+			if masterRBACEnabled && ns.CreateEditRoleBinding == nil {
+				ns.CreateEditRoleBinding = ptr.Bool(p.Value != "false")
+			}
+		default:
+			remaining = append(remaining, p)
+		}
+	}
+	tc.Spec.Params = remaining
+}
+
+// MigrateLegacyNamespaceSyncParams is the exported entry point used by the
+// pre-upgrade job (pkg/reconciler/shared/tektonconfig/upgrade) to persist the
+// same createRbacResource/createCABundleConfigMaps/legacyPipelineRbac →
+// namespaceSync migration that SetDefaults already applies in-memory on every
+// reconcile. SetDefaults never writes back to the stored CR, so without this,
+// the deprecated params would remain in spec.params forever. It reports
+// whether tc was actually changed, so the caller only issues an Update when
+// there is something to persist.
+// TODO: Remove this function once createRbacResource/createCABundleConfigMaps/
+// legacyPipelineRbac are no longer supported.
+func MigrateLegacyNamespaceSyncParams(tc *TektonConfig) bool {
+	before := len(tc.Spec.Params)
+	if tc.Spec.Platforms.OpenShift == nil {
+		tc.Spec.Platforms.OpenShift = &OpenShift{}
+	}
+	if tc.Spec.Platforms.OpenShift.NamespaceSync == nil {
+		tc.Spec.Platforms.OpenShift.NamespaceSync = &NamespaceSyncConfig{}
+	}
+	migrateNamespaceSyncParams(tc)
+	return len(tc.Spec.Params) != before
+}
 
 func (tc *TektonConfig) SetDefaults(ctx context.Context) {
 	if tc.Spec.Profile == "" {
@@ -33,29 +136,54 @@ func (tc *TektonConfig) SetDefaults(ctx context.Context) {
 	tc.Spec.Chain.setDefaults()
 	tc.Spec.Result.setDefaults()
 	tc.Spec.TektonPruner.SetDefaults()
+	tc.Spec.MigrateScheduler()
+	tc.Spec.Kueue.SetDefaults()
+	tc.Spec.ManualApproval.setDefaults()
 
 	if IsOpenShiftPlatform() {
-		if tc.Spec.Platforms.OpenShift.PipelinesAsCode == nil {
+		if tc.Spec.Platforms.OpenShift == nil {
+			tc.Spec.Platforms.OpenShift = &OpenShift{}
+		}
+
+		// PAC may appear under spec.platforms.kubernetes if the mutating webhook ran without
+		// PLATFORM=openshift (e.g. wrong image/order) or from older releases. Move it to
+		// spec.platforms.openshift so the stored TektonConfig matches the OpenShift operator.
+		if tc.Spec.Platforms.Kubernetes != nil && tc.Spec.Platforms.Kubernetes.PipelinesAsCode != nil {
+			if tc.Spec.Platforms.OpenShift.PipelinesAsCode == nil {
+				p := *tc.Spec.Platforms.Kubernetes.PipelinesAsCode
+				tc.Spec.Platforms.OpenShift.PipelinesAsCode = &p
+			}
+		}
+		tc.Spec.Platforms.Kubernetes = nil
+
+		if tc.Spec.Platforms.OpenShift.PipelinesAsCode != nil {
+			tc.Spec.Addon.EnablePAC = nil
+		} else {
 			tc.Spec.Platforms.OpenShift.PipelinesAsCode = &PipelinesAsCode{
 				Enable: ptr.Bool(true),
 				PACSettings: PACSettings{
 					Settings: map[string]string{},
 				},
 			}
-		} else {
-			tc.Spec.Addon.EnablePAC = nil
 		}
 
-		// check if PAC is disabled through addon before enabling through OpenShiftPipelinesAsCode
+		// check if PAC is disabled through addon before enabling through OpenShift PipelinesAsCode
 		if tc.Spec.Addon.EnablePAC != nil && !*tc.Spec.Addon.EnablePAC {
-			tc.Spec.Platforms.OpenShift.PipelinesAsCode.Enable = ptr.Bool(false)
-			tc.Spec.Platforms.OpenShift.PipelinesAsCode.PACSettings.Settings = nil
+			if tc.Spec.Platforms.OpenShift.PipelinesAsCode != nil {
+				tc.Spec.Platforms.OpenShift.PipelinesAsCode.Enable = ptr.Bool(false)
+				tc.Spec.Platforms.OpenShift.PipelinesAsCode.PACSettings.Settings = nil
+			}
 		}
 
-		// pac defaulting
-		if *tc.Spec.Platforms.OpenShift.PipelinesAsCode.Enable {
+		if p := tc.Spec.Platforms.OpenShift.PipelinesAsCode; p != nil && p.Enable != nil && *p.Enable {
 			logger := logging.FromContext(ctx)
-			tc.Spec.Platforms.OpenShift.PipelinesAsCode.PACSettings.setPACDefaults(logger)
+			p.PACSettings.setPACDefaults(logger)
+		}
+
+		// Central TLS is enabled by default on OpenShift; users may set
+		// enableCentralTLSConfig: false in the CR to opt out.
+		if tc.Spec.Platforms.OpenShift.EnableCentralTLSConfig == nil {
+			tc.Spec.Platforms.OpenShift.EnableCentralTLSConfig = ptr.Bool(true)
 		}
 
 		// SCC defaulting
@@ -65,11 +193,79 @@ func (tc *TektonConfig) SetDefaults(ctx context.Context) {
 		if tc.Spec.Platforms.OpenShift.SCC.Default == "" {
 			tc.Spec.Platforms.OpenShift.SCC.Default = PipelinesSCC
 		}
+		//Security: Default maxAllowed to match default SCC to prevent privilege escalation
+		// via namespace annotations. Empty maxAllowed previously allowed ANY SCC.
+		if tc.Spec.Platforms.OpenShift.SCC.MaxAllowed == "" {
+			tc.Spec.Platforms.OpenShift.SCC.MaxAllowed = tc.Spec.Platforms.OpenShift.SCC.Default
+		}
+
+		// NamespaceSync defaulting: initialise the block if absent, then apply
+		// per-field defaults (all true) and migrate any legacy spec.params entries.
+		if tc.Spec.Platforms.OpenShift.NamespaceSync == nil {
+			tc.Spec.Platforms.OpenShift.NamespaceSync = &NamespaceSyncConfig{}
+		}
+		ns := tc.Spec.Platforms.OpenShift.NamespaceSync
+		migrateNamespaceSyncParams(tc)
+		if ns.CreatePipelineSA == nil {
+			ns.CreatePipelineSA = ptr.Bool(true)
+		}
+		if ns.CreateCABundles == nil {
+			ns.CreateCABundles = ptr.Bool(true)
+		}
+		if ns.CreateEditRoleBinding == nil {
+			ns.CreateEditRoleBinding = ptr.Bool(true)
+		}
+		if ns.CreateSCCRoleBinding == nil {
+			ns.CreateSCCRoleBinding = ptr.Bool(true)
+		}
+
+		// ShipwrightBuild is enabled by default on OpenShift. Only default when the
+		// block is absent so an explicit user block (incl. enabled: false) is kept.
+		if tc.Spec.Platforms.OpenShift.ShipwrightBuild == nil {
+			tc.Spec.Platforms.OpenShift.ShipwrightBuild = &ShipwrightBuildConfig{Enabled: true}
+		}
+
+		// SharedResource is OpenShift-only and enabled by default.
+		if tc.Spec.Platforms.OpenShift.SharedResource == nil {
+			tc.Spec.Platforms.OpenShift.SharedResource = &SharedResourceConfig{Enabled: true}
+		}
 
 		setAddonDefaults(&tc.Spec.Addon)
 	} else {
-		tc.Spec.Addon = Addon{}
-		tc.Spec.Platforms.OpenShift = OpenShift{}
+		// Kubernetes Platform
+		if tc.Spec.Platforms.Kubernetes == nil {
+			tc.Spec.Platforms.Kubernetes = &Kubernetes{}
+		}
+		tc.Spec.Platforms.OpenShift = nil
+
+		if tc.Spec.Platforms.Kubernetes.PipelinesAsCode == nil {
+			tc.Spec.Platforms.Kubernetes.PipelinesAsCode = &PipelinesAsCode{
+				Enable: ptr.Bool(true),
+				PACSettings: PACSettings{
+					Settings: map[string]string{},
+				},
+			}
+		} else {
+			tc.Spec.Addon.EnablePAC = nil
+		}
+
+		if tc.Spec.Addon.EnablePAC != nil && !*tc.Spec.Addon.EnablePAC {
+			tc.Spec.Platforms.Kubernetes.PipelinesAsCode.Enable = ptr.Bool(false)
+			tc.Spec.Platforms.Kubernetes.PipelinesAsCode.PACSettings.Settings = nil
+		}
+
+		if *tc.Spec.Platforms.Kubernetes.PipelinesAsCode.Enable {
+			logger := logging.FromContext(ctx)
+			tc.Spec.Platforms.Kubernetes.PipelinesAsCode.PACSettings.setPACDefaults(logger)
+		}
+
+		// ShipwrightBuild is disabled by default on Kubernetes. Only default when the
+		// block is absent so an explicit user block (incl. enabled: true) is kept.
+		if tc.Spec.Platforms.Kubernetes.ShipwrightBuild == nil {
+			tc.Spec.Platforms.Kubernetes.ShipwrightBuild = &ShipwrightBuildConfig{Enabled: false}
+		}
+
+		setAddonDefaults(&tc.Spec.Addon)
 	}
 
 	// earlier pruner was disabled with empty schedule or empty resources

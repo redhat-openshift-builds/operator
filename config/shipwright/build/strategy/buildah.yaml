@@ -4,21 +4,76 @@ kind: ClusterBuildStrategy
 metadata:
   name: buildah
 spec:
+  # Run every build pod in its own Linux user namespace, so root and the
+  # capabilities below only apply inside the pod and map to an unprivileged
+  # user on the node. On OpenShift this lets the pod run under the
+  # nested-container SCC instead of anyuid or pipelines-scc. Builds and
+  # BuildRuns cannot override this value.
+  hostUsers: false
   steps:
     - name: build-and-push
-      image: registry.redhat.io/ubi10/buildah@sha256:48c76ef9635739ad0c33645c2885ab6aa3036dca5883f475b820ac456d6817b6
+      image: registry.redhat.io/ubi9/buildah@sha256:145738f702164cf0c0eeab58fc12b34782ac43c3ec9a025dcce08e74f147eda3
       imagePullPolicy: Always
       workingDir: $(params.shp-source-root)
+      # Matches what the nested-container SCC allows. buildah runs rootless and
+      # needs newuidmap and newgidmap (file capabilities, so privilege
+      # escalation must be allowed) to set up its own user namespace, which the
+      # default seccomp profile blocks.
       securityContext:
+        allowPrivilegeEscalation: true
         capabilities:
           add:
-          - "SETFCAP"
+          - SETUID
+          - SETGID
+        seccompProfile:
+          type: Unconfined
+      env:
+        - name: HOME
+          value: /tmp/buildah-home
+        - name: BUILDAH_ISOLATION
+          value: chroot
       command:
         - /bin/bash
       args:
         - -c
         - |
           set -euo pipefail
+
+          # The step starts as root inside the pod's user namespace, which only
+          # maps IDs 0-65535. The image gives the rootless build user (1000)
+          # subordinate IDs outside that range, so point them at the free IDs
+          # inside it, then run buildah as that user. Its user namespace then
+          # does not map the pod's root, which would need CAP_SETFCAP.
+          buildUser=build
+          buildUID=$(id -u "${buildUser}")
+          printf '%s:1:%s\n%s:%s:%s\n' "${buildUser}" "$((buildUID - 1))" "${buildUser}" "$((buildUID + 1))" "$((65535 - buildUID))" > /etc/subuid
+          cp /etc/subuid /etc/subgid
+          asBuildUser() {
+            setpriv --reuid="${buildUID}" --regid="${buildUID}" --clear-groups "$@"
+          }
+
+          mkdir -p "${HOME}"
+
+          # Trust additional CA certificates supplied through the trusted-ca
+          # volume (e.g. a ConfigMap holding a PEM bundle) for image pulls and
+          # pushes. buildah runs as the build user, which cannot read a changed
+          # system trust store, so append the certificates to a copy of the
+          # system bundle and point SSL_CERT_FILE at it. No-op when the volume
+          # is empty.
+          trustedCADir=/var/shipwright/trusted-ca
+          if [ -d "${trustedCADir}" ]; then
+            certs=$(find -L "${trustedCADir}" -maxdepth 1 -type f \( -name '*.crt' -o -name '*.pem' \) 2>/dev/null || true)
+            if [ -n "${certs}" ]; then
+              echo "[INFO] Importing trusted CA certificates from ${trustedCADir}"
+              caBundle="${HOME}/ca-bundle.crt"
+              cat /etc/pki/tls/certs/ca-bundle.crt > "${caBundle}"
+              while IFS= read -r cert; do
+                cat "${cert}" >> "${caBundle}"
+                echo >> "${caBundle}"
+              done <<< "${certs}"
+              export SSL_CERT_FILE="${caBundle}"
+            fi
+          fi
 
           # Parse parameters
           context=
@@ -28,6 +83,7 @@ spec:
           pull="missing"
           budArgs=()
           inBuildArgs=false
+          inBuildEnv=false
           noCache="false"
           squash="false"
           registriesBlock=""
@@ -43,6 +99,7 @@ spec:
 
             if [ "${arg}" == "--context" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -50,6 +107,7 @@ spec:
               shift
             elif [ "${arg}" == "--dockerfile" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -57,6 +115,7 @@ spec:
               shift
             elif [ "${arg}" == "--image" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -64,6 +123,7 @@ spec:
               shift
             elif [ "${arg}" == "--no-cache" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -71,6 +131,7 @@ spec:
               shift
             elif [ "${arg}" == "--pull" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -78,6 +139,7 @@ spec:
               shift
             elif [ "${arg}" == "--squash" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -85,6 +147,7 @@ spec:
               shift
             elif [ "${arg}" == "--runtime-stage-from" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -92,6 +155,7 @@ spec:
               shift
             elif [ "${arg}" == "--target" ]; then
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
@@ -101,26 +165,55 @@ spec:
               shift
             elif [ "${arg}" == "--build-args" ]; then
               inBuildArgs=true
+              inBuildEnv=false
+              inRegistriesBlock=false
+              inRegistriesInsecure=false
+              inRegistriesSearch=false
+            elif [ "${arg}" == "--build-env" ]; then
+              inBuildEnv=true
+              inBuildArgs=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
             elif [ "${arg}" == "--registries-block" ]; then
               inRegistriesBlock=true
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesInsecure=false
               inRegistriesSearch=false
             elif [ "${arg}" == "--registries-insecure" ]; then
               inRegistriesInsecure=true
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesSearch=false
             elif [ "${arg}" == "--registries-search" ]; then
               inRegistriesSearch=true
               inBuildArgs=false
+              inBuildEnv=false
               inRegistriesBlock=false
               inRegistriesInsecure=false
             elif [ "${inBuildArgs}" == "true" ]; then
               budArgs+=("--build-arg" "${arg}")
+            elif [ "${inBuildEnv}" == "true" ]; then
+              # buildah copies every matching variable of this step's environment for
+              # an entry that has no '=' and ends in '*', so refuse those rather than
+              # push the whole environment into the image.
+              if [[ "${arg}" != *=* && "${arg}" == *'*' ]]; then
+                echo "build-env entry '${arg}' is a wildcard; list each variable by name or as KEY=VALUE."
+                echo -n "InvalidBuildEnv" > '$(results.shp-error-reason.path)'
+                echo -n "build-env entry '${arg}' is a wildcard; list each variable by name or as KEY=VALUE." > '$(results.shp-error-message.path)'
+                exit 1
+              fi
+              # buildah drops a bare name it cannot find, and the build would go on
+              # without the variable, so a name missing from spec.env is an error.
+              if [[ "${arg}" != *=* ]] && ! printenv "${arg}" >/dev/null; then
+                echo "build-env entry '${arg}' is not set in the Build's spec.env; set it there or pass it as KEY=VALUE."
+                echo -n "InvalidBuildEnv" > '$(results.shp-error-reason.path)'
+                echo -n "build-env entry '${arg}' is not set in the Build's spec.env; set it there or pass it as KEY=VALUE." > '$(results.shp-error-message.path)'
+                exit 1
+              fi
+              budArgs+=("--env" "${arg}")
             elif [ "${inRegistriesBlock}" == "true" ]; then
               registriesBlock="${registriesBlock}'${arg}', "
             elif [ "${inRegistriesInsecure}" == "true" ]; then
@@ -198,9 +291,11 @@ spec:
             fi
           fi
 
+          chown -R "${buildUID}:${buildUID}" "${HOME}"
+
           # Building the image
           echo "[INFO] Building image ${image}"
-          buildah --storage-driver=$(params.storage-driver) \
+          asBuildUser buildah --storage-driver=$(params.storage-driver) \
             bud "${budArgs[@]}" \
             --registries-conf=/tmp/registries.conf \
             --tag="${image}" \
@@ -209,11 +304,12 @@ spec:
 
           # Push the image
           echo "[INFO] Pushing image ${image}"
-          buildah --storage-driver=$(params.storage-driver) push \
-            --digestfile='$(results.shp-image-digest.path)' \
+          asBuildUser buildah --storage-driver=$(params.storage-driver) push \
+            --digestfile="${HOME}/image-digest" \
             --tls-verify="${tlsVerify}" \
             "${image}" \
             "docker://${image}"
+          cat "${HOME}/image-digest" > '$(results.shp-image-digest.path)'
         # That's the separator between the shell script and its args
         - --
         - --context
@@ -224,6 +320,8 @@ spec:
         - $(params.shp-output-image)
         - --build-args
         - $(params.build-args[*])
+        - --build-env
+        - $(params.build-env[*])
         - --registries-block
         - $(params.registries-block[*])
         - --registries-insecure
@@ -243,6 +341,9 @@ spec:
       volumeMounts:
         - mountPath: /etc/pki/entitlement
           name: etc-pki-entitlement
+        - mountPath: /var/shipwright/trusted-ca
+          name: trusted-ca
+          readOnly: true
       resources:
         limits:
           cpu: "1"
@@ -253,6 +354,10 @@ spec:
   parameters:
     - name: build-args
       description: "The values for the args in the Dockerfile. Values must be in the format KEY=VALUE."
+      type: array
+      defaults: []
+    - name: build-env
+      description: "Environment variables to set in every stage of the build, visible to RUN instructions and kept in the output image. Values must be in the format KEY=VALUE, or a bare NAME whose value is taken from the Build's spec.env."
       type: array
       defaults: []
     - name: registries-block
@@ -302,6 +407,11 @@ spec:
     - name: etc-pki-entitlement
       emptyDir: {}
       overridable: true
+    - name: trusted-ca
+      emptyDir: {}
+      overridable: true
+  # Root inside the pod's user namespace, not on the node. The build step
+  # drops to the rootless build user before it runs buildah.
   securityContext:
     runAsUser: 0
     runAsGroup: 0
