@@ -3,13 +3,18 @@ kind: ConsoleYAMLSample
 metadata:
   name: buildah-build
 spec:
-  description: A sample Build using buildah BuildStrategy
+  description: A sample Build using the buildah ClusterBuildStrategy, which runs the build in a user namespace
   snippet: false
   targetResource:
     apiVersion: shipwright.io/v1beta1
     kind: Build
   title: Buildah Build
   yaml: |
+    # The buildah ClusterBuildStrategy runs build pods in a Linux user namespace (hostUsers: false),
+    # so the build is unprivileged on the node. This needs OpenShift 4.20 or later, and the service
+    # account that runs the build must be allowed to use the nested-container SCC. A BuildRun that
+    # does not set a service account uses the namespace's pipeline service account, which
+    # OpenShift Pipelines grants the nested-container SCC.
     apiVersion: shipwright.io/v1beta1
     kind: Build
     metadata:
