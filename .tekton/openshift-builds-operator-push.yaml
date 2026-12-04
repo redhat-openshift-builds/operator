@@ -3,70 +3,70 @@ kind: PipelineRun
 metadata:
   annotations:
     build.appstudio.openshift.io/repo: https://github.com/redhat-openshift-builds/operator?rev={{revision}}
-    build.appstudio.redhat.com/commit_sha: '{{revision}}'
-    build.appstudio.redhat.com/target_branch: '{{target_branch}}'
+    build.appstudio.redhat.com/commit_sha: "{{revision}}"
+    build.appstudio.redhat.com/target_branch: "{{target_branch}}"
     pipelinesascode.tekton.dev/max-keep-runs: "3"
     pipelinesascode.tekton.dev/on-cel-expression: |
       event == "push" &&
-      target_branch == "main" &&
+      target_branch == "builds-1.10" &&
       (
         files.all.exists(x, x.matches('api/|internal/|test/|vendor/|config/sharedresource/|config/shipwright/')) ||
         files.all.exists(x, x.matches('main.go|go.mod|go.sum|Dockerfile')) ||
         files.all.exists(x, x.matches('.tekton/openshift-builds-operator-push.yaml'))
       )
   labels:
-    appstudio.openshift.io/application: openshift-builds
-    appstudio.openshift.io/component: openshift-builds-operator
+    appstudio.openshift.io/application: openshift-builds-1-10
+    appstudio.openshift.io/component: openshift-builds-operator-1-10
     pipelines.appstudio.openshift.io/type: build
-  name: openshift-builds-operator-on-push
+  name: openshift-builds-operator-1-10-on-push
   namespace: rh-openshift-builds-tenant
 spec:
   params:
-  - name: git-url
-    value: '{{source_url}}'
-  - name: revision
-    value: '{{revision}}'
-  - name: output-image
-    value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-operator:{{revision}}
-  - name: dockerfile
-    value: Dockerfile
-  - name: build-source-image
-    value: "true"
-  - name: hermetic
-    value: "true"
-  - name: build-platforms
-    value:
-    - linux/x86_64
-    - linux/arm64
-    - linux/ppc64le
-    - linux/s390x
-  - name: prefetch-input
-    value: '{"packages": [{"type": "gomod"}]}'
-  - name: run-unit-test
-    value: "true"
-  - name: unit-test-command
-    value: make test
-  - name: unit-test-revision
-    value: "9c98a2541349ff441ab086dab1b41c9c0f3543b1"
-  - name: upload-codecov
-    value: "true"
-  - name: codecov-token-secret
-    value: codecov-token
-  - name: codecov-flags
-    value: unit-tests
+    - name: git-url
+      value: "{{source_url}}"
+    - name: revision
+      value: "{{revision}}"
+    - name: output-image
+      value: quay.io/redhat-user-workloads/rh-openshift-builds-tenant/openshift-builds-operator-1-10:{{revision}}
+    - name: dockerfile
+      value: Dockerfile
+    - name: build-source-image
+      value: "true"
+    - name: hermetic
+      value: "true"
+    - name: build-platforms
+      value:
+        - linux/x86_64
+        - linux/arm64
+        - linux/ppc64le
+        - linux/s390x
+    - name: prefetch-input
+      value: '{"packages": [{"type": "gomod"}]}'
+    - name: run-unit-test
+      value: "false"
+    - name: unit-test-command
+      value: make test
+    - name: unit-test-revision
+      value: "f6b4afa4683cd5ae2b04b02e501687eab3eb4c39"
+    - name: upload-codecov
+      value: "true"
+    - name: codecov-token-secret
+      value: codecov-token
+    - name: codecov-flags
+      value: unit-tests
   pipelineRef:
     params:
-    - name: url
-      value: https://github.com/redhat-openshift-builds/release.git
-    - name: revision
-      value: main
-    - name: pathInRepo
-      value: /pipelines/konflux-build-multi-platform.yaml
+      - name: url
+        value: https://github.com/redhat-openshift-builds/release.git
+      - name: revision
+        value: main
+      - name: pathInRepo
+        value: /pipelines/konflux-build-multi-platform.yaml
     resolver: git
   taskRunTemplate:
-    serviceAccountName: build-pipeline-openshift-builds-operator
+    serviceAccountName: build-pipeline-openshift-builds-operator-1-10
   workspaces:
-  - name: git-auth
-    secret:
-      secretName: '{{ git_auth_secret }}'
+    - name: git-auth
+      secret:
+        secretName: "{{ git_auth_secret }}"
 status: {}

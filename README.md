@@ -24,7 +24,7 @@ Find whatever is the latest operator image in `operator.clusterserviceversion.ya
 For example:
 
 ```sh
-make bundle IMG="registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:e731e18cde9a2b7e0d1e07d35b8564e0de000b1d70e5d3f5c91a0a8509fd84f6"
+make bundle IMG="registry.redhat.io/openshift-builds/openshift-builds-rhel9-operator@sha256:e731e18cde9a2b7e0d1e07d35b8564e0de000b1d70e5d3f5c91a0a8509fd84f6"
 ```
 This will ensure that the bundle is correctly regenerated.
 
