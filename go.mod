@@ -8,7 +8,7 @@ require (
 	github.com/manifestival/manifestival v0.7.2
 	github.com/onsi/ginkgo/v2 v2.35.0
 	github.com/onsi/gomega v1.44.0
-	github.com/openshift/api v0.0.0-20261201194038-3fb08047bd22
+	github.com/openshift/api v0.0.0-20261204184226-25a1772553f7
 	github.com/openshift/client-go v0.0.0-20261117110410-e591d492769c
 	github.com/openshift/service-ca-operator v0.0.0-20240621184327-1f7d6472fea3
 	github.com/shipwright-io/build v0.22.0
