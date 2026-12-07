@@ -23,7 +23,10 @@ spec:
       serviceAccountName: csi-driver-shared-resource
       containers:
         - name: node-driver-registrar
-          image: registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9@sha256:f94e2e21bb13248391e902e543e9a6fdb637070128ec9c68a0e06da43b5a3bf6
+          # Placeholder. The operator sets the real image from $IMAGE_SHARED_RESOURCE_NODE_DRIVER_REGISTRAR
+          # (config/manager/manager.yaml) and does not reconcile without it.
+          # Do not pin a digest here: it would make every image bump rebuild the operator.
+          image: placeholder.invalid/shared-resource/node-driver-registrar
           args:
             - --v=5
             - --csi-address=/csi/csi.sock
@@ -52,8 +55,11 @@ spec:
               cpu: 10m
               memory: 20Mi
           terminationMessagePolicy: FallbackToLogsOnError
-        - name: hostpath
-          image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:4a21cb77a6763920d9e6e1be3925d81a04056edfb3460b10342bdbf7043cf50d
+        - name: shared-resource-csi-driver
+          # Placeholder. The operator sets the real image from $IMAGE_SHARED_RESOURCE_CONTROLLER
+          # (config/manager/manager.yaml) and does not reconcile without it.
+          # Do not pin a digest here: it would make every image bump rebuild the operator.
+          image: placeholder.invalid/shared-resource/controller
           # for development purposes; eventually switch to IfNotPresent
           imagePullPolicy: IfNotPresent
           workingDir: /run/csi-data-dir

@@ -82,6 +82,12 @@ spec:
             value: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel9@sha256:72d8bcb284f73787bdbf23eca2218531939f468af382b2cebaa62a9de5f0aa7a
           - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK
             value: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel9@sha256:6bf83ac0f09224eae05426e53d087eab34e5a68af46b69355869e09942541c2e
+          - name: IMAGE_SHARED_RESOURCE_CONTROLLER
+            value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:fba905e8094a5aa9bedae8f7792cf5eb85867c001a57c3a57264e7884b92b13c
+          - name: IMAGE_SHARED_RESOURCE_WEBHOOK
+            value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:f19faf7a4ed6f8d3e08de36422fdf9b730083f6116dd5aa973ba77d53adcfd07
+          - name: IMAGE_SHARED_RESOURCE_NODE_DRIVER_REGISTRAR
+            value: registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9@sha256:0202261cbf19ccba0c4e245837f4ba94f2e6681dd72868a82606c1ecf5fb25c1
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
