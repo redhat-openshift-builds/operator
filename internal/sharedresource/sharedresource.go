@@ -3,6 +3,8 @@ package sharedresource
 import (
 	"context"
 	"fmt"
+	"os"
+	"strings"
 
 	"github.com/go-logr/logr"
 	"github.com/manifestival/manifestival"
@@ -21,6 +23,27 @@ type SharedResource struct {
 	TLSMinVersion   string
 	TLSCipherSuites string
 	TLSCurves       string
+}
+
+// operandImageEnvs maps each operand container to the environment variable that carries its image.
+var operandImageEnvs = []struct{ container, env string }{
+	{"shared-resource-csi-driver", common.SharedResourceImageControllerEnv},
+	{"node-driver-registrar", common.SharedResourceImageNodeDriverRegistrarEnv},
+	{"shared-resource-csi-driver-webhook", common.SharedResourceImageWebhookEnv},
+}
+
+// OperandImagesFromEnv returns the operand images set through environment variables, keyed by container
+// name, and the names of the variables that are unset or empty.
+func OperandImagesFromEnv() (images map[string]string, missing []string) {
+	images = map[string]string{}
+	for _, operand := range operandImageEnvs {
+		if image := os.Getenv(operand.env); image != "" {
+			images[operand.container] = image
+		} else {
+			missing = append(missing, operand.env)
+		}
+	}
+	return images, missing
 }
 
 // New creates new instance of SharedResource type
@@ -48,6 +71,13 @@ func (sr *SharedResource) Reconcile(ctx context.Context, owner *openshiftv1alpha
 	}
 	sr.State = owner.Spec.SharedResource.State
 
+	// The operand images come from the operator's environment and the manifests only carry placeholders,
+	// so refuse to deploy without them and name the missing variables.
+	images, missing := OperandImagesFromEnv()
+	if sr.State == openshiftv1alpha1.Enabled && owner.DeletionTimestamp.IsZero() && len(missing) > 0 {
+		return fmt.Errorf("operand image environment variables are not set: %s", strings.Join(missing, ", "))
+	}
+
 	// Applying transformers
 	transformerfuncs := []manifestival.Transformer{}
 	transformerfuncs = append(transformerfuncs, manifestival.InjectOwner(owner))
@@ -55,6 +85,8 @@ func (sr *SharedResource) Reconcile(ctx context.Context, owner *openshiftv1alpha
 	if sr.State == openshiftv1alpha1.Enabled && owner.DeletionTimestamp.IsZero() {
 		transformerfuncs = append(transformerfuncs, common.InjectFinalizer(common.OpenShiftBuildFinalizerName))
 	}
+	// Inject the operand images from the operator's environment.
+	transformerfuncs = append(transformerfuncs, common.InjectContainerImages(images))
 	// Inject TLS flags into CSI driver webhook container
 	transformerfuncs = append(transformerfuncs,
 		common.InjectTLSArgsIntoContainer("shared-resource-csi-driver-webhook", sr.TLSMinVersion, sr.TLSCipherSuites, sr.TLSCurves))

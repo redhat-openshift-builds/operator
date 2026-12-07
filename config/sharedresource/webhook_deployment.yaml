@@ -21,7 +21,10 @@ spec:
         name: shared-resource-csi-driver-webhook
     spec:
       containers:
-      - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:f19faf7a4ed6f8d3e08de36422fdf9b730083f6116dd5aa973ba77d53adcfd07
+      # Placeholder. The operator sets the real image from $IMAGE_SHARED_RESOURCE_WEBHOOK
+      # (config/manager/manager.yaml) and does not reconcile without it.
+      # Do not pin a digest here: it would make every image bump rebuild the operator.
+      - image: placeholder.invalid/shared-resource/webhook
         imagePullPolicy: IfNotPresent
         name: shared-resource-csi-driver-webhook
         args:

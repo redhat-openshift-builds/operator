@@ -372,3 +372,75 @@ var _ = Describe("Transformer", Label("transformer"), func() {
 
 	})
 })
+
+var _ = Describe("InjectContainerImages", Label("transformer"), func() {
+	images := map[string]string{
+		"app":     "registry.example.com/app@sha256:new",
+		"sidecar": "",
+	}
+
+	toUnstructured := func(object any) *unstructured.Unstructured {
+		u := &unstructured.Unstructured{}
+		Expect(scheme.Scheme.Convert(object, u, nil)).To(Succeed())
+		return u
+	}
+
+	containers := func() []corev1.Container {
+		return []corev1.Container{
+			{Name: "app", Image: "registry.example.com/app@sha256:old"},
+			{Name: "sidecar", Image: "registry.example.com/sidecar@sha256:old"},
+			{Name: "other", Image: "registry.example.com/other@sha256:old"},
+		}
+	}
+
+	It("should set the image of a named container in a Deployment", func() {
+		deployment := &appsv1.Deployment{}
+		deployment.SetGroupVersionKind(schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"})
+		deployment.Spec.Template.Spec.Containers = containers()
+		object := toUnstructured(deployment)
+
+		Expect(common.InjectContainerImages(images)(object)).To(Succeed())
+
+		result := &appsv1.Deployment{}
+		Expect(scheme.Scheme.Convert(object, result, nil)).To(Succeed())
+		Expect(result.Spec.Template.Spec.Containers[0].Image).To(Equal("registry.example.com/app@sha256:new"))
+	})
+
+	It("should set the image of a named container in a DaemonSet", func() {
+		daemonSet := &appsv1.DaemonSet{}
+		daemonSet.SetGroupVersionKind(schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "DaemonSet"})
+		daemonSet.Spec.Template.Spec.Containers = containers()
+		object := toUnstructured(daemonSet)
+
+		Expect(common.InjectContainerImages(images)(object)).To(Succeed())
+
+		result := &appsv1.DaemonSet{}
+		Expect(scheme.Scheme.Convert(object, result, nil)).To(Succeed())
+		Expect(result.Spec.Template.Spec.Containers[0].Image).To(Equal("registry.example.com/app@sha256:new"))
+	})
+
+	It("should keep the image when the entry is empty or the container is not listed", func() {
+		deployment := &appsv1.Deployment{}
+		deployment.SetGroupVersionKind(schema.GroupVersionKind{Group: "apps", Version: "v1", Kind: "Deployment"})
+		deployment.Spec.Template.Spec.Containers = containers()
+		object := toUnstructured(deployment)
+
+		Expect(common.InjectContainerImages(images)(object)).To(Succeed())
+
+		result := &appsv1.Deployment{}
+		Expect(scheme.Scheme.Convert(object, result, nil)).To(Succeed())
+		Expect(result.Spec.Template.Spec.Containers[1].Image).To(Equal("registry.example.com/sidecar@sha256:old"))
+		Expect(result.Spec.Template.Spec.Containers[2].Image).To(Equal("registry.example.com/other@sha256:old"))
+	})
+
+	It("should leave other kinds untouched", func() {
+		service := &corev1.Service{}
+		service.SetGroupVersionKind(schema.GroupVersionKind{Version: "v1", Kind: "Service"})
+		service.SetName("svc")
+		object := toUnstructured(service)
+		before := object.DeepCopy()
+
+		Expect(common.InjectContainerImages(images)(object)).To(Succeed())
+		Expect(object).To(Equal(before))
+	})
+})

@@ -34,6 +34,7 @@ This is a kubebuilder-based operator managing two operands: Shipwright Build and
 - Unit tests run locally; integration/e2e tests require a running OpenShift cluster
 - Cross-platform sed: detect Darwin vs Linux for `-i` flag when writing scripts
 - Always run `make manifests generate` after changing API types in `api/`
+- Shared Resource operand images are passed to the operator as `IMAGE_SHARED_RESOURCE_*` env vars in `config/manager/manager.yaml`. `config/sharedresource/` holds placeholders only: never pin a digest there, or every image bump rebuilds the operator image (and the operator refuses to reconcile if a variable is unset). Running the operator locally needs those variables set
 
 ## PR Conventions
 
