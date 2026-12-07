@@ -14,8 +14,6 @@ CSV_FILE="./bundle/manifests/openshift-builds-operator.clusterserviceversion.yam
 MANIFEST_BAESES_FILE="./config/manifests/bases/openshift-builds-operator.clusterserviceversion.yaml"
 MANAGER_FILE="./config/manager/manager.yaml"
 MANAGER_KUSTOMIZATION_FILE="./config/manager/kustomization.yaml"
-SHARED_RESOURCE_DAEMONSET_FILE="./config/sharedresource/node_daemonset.yaml"
-SHARED_RESOURCE_WEBHOOK_FILE="./config/sharedresource/webhook_deployment.yaml"
 
 # Snapshot name to fetch from OpenShift
 SNAPSHOT_NAME=""
@@ -38,8 +36,8 @@ IMAGE_PROCESSING="${IMAGE_PROCESSING:-openshift-builds-image-processing-rhel10}"
 IMAGE_BUNDLER="${IMAGE_BUNDLER:-openshift-builds-image-bundler-rhel10}"
 IMAGE_WAITERS="${IMAGE_WAITERS:-openshift-builds-waiters-rhel10}"
 IMAGE_WEBHOOK="${IMAGE_WEBHOOK:-openshift-builds-webhook-rhel10}"
-IMAGE_SHARED_RESOURCE_WEBHOOK="${IMAGE_SHARED_RESOURCE_WEBHOOK:-openshift-builds-shared-resource-webhook-rhel10}"
-IMAGE_SHARED_RESOURCE="${IMAGE_SHARED_RESOURCE:-openshift-builds-shared-resource-rhel10}"
+IMAGE_NAME_SHARED_RESOURCE_WEBHOOK="${IMAGE_NAME_SHARED_RESOURCE_WEBHOOK:-openshift-builds-shared-resource-webhook-rhel10}"
+IMAGE_NAME_SHARED_RESOURCE="${IMAGE_NAME_SHARED_RESOURCE:-openshift-builds-shared-resource-rhel10}"
 
 # Define a mapping from internal names to manager.yaml environment variable names
 # This is used to ensure correct updates regardless of how digests are fetched
@@ -50,6 +48,8 @@ declare -A INTERNAL_TO_MANAGER_ENV=(
     [image-bundler]="IMAGE_SHIPWRIGHT_BUNDLE_CONTAINER_IMAGE"
     [waiters]="IMAGE_SHIPWRIGHT_WAITER_CONTAINER_IMAGE"
     [webhook]="IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK"
+    [shared-resource]="IMAGE_SHARED_RESOURCE_CONTROLLER"
+    [shared-resource-webhook]="IMAGE_SHARED_RESOURCE_WEBHOOK"
 )
 
 # Parse command line arguments early to set IMAGE_PREFIX if provided
@@ -71,8 +71,8 @@ declare -A IMAGE_MAPPING=(
     ["image-bundler"]="$IMAGE_BUNDLER"
     ["waiters"]="$IMAGE_WAITERS"
     ["webhook"]="$IMAGE_WEBHOOK"
-    ["shared-resource-webhook"]="$IMAGE_SHARED_RESOURCE_WEBHOOK"
-    ["shared-resource"]="$IMAGE_SHARED_RESOURCE"
+    ["shared-resource-webhook"]="$IMAGE_NAME_SHARED_RESOURCE_WEBHOOK"
+    ["shared-resource"]="$IMAGE_NAME_SHARED_RESOURCE"
 )
 
 # Define a separate mapping for Konflux Snapshot component names.
@@ -462,14 +462,10 @@ if [ -n "$SNAPSHOT" ]; then
     fetch_digests_from_json_snapshot "$SNAPSHOT"
     # Also update these files after fetching from JSON
     update_manager_kustomization "$MANAGER_KUSTOMIZATION_FILE"
-    update_generic_k8s_resource_images "$SHARED_RESOURCE_DAEMONSET_FILE" "shared-resource"
-    update_generic_k8s_resource_images "$SHARED_RESOURCE_WEBHOOK_FILE" "shared-resource-webhook"
     update_manager_yaml "$MANAGER_FILE"
 else
     fetch_digests_from_snapshot "$SNAPSHOT_NAME"
     update_manager_kustomization "$MANAGER_KUSTOMIZATION_FILE"
-    update_generic_k8s_resource_images "$SHARED_RESOURCE_DAEMONSET_FILE" "shared-resource"
-    update_generic_k8s_resource_images "$SHARED_RESOURCE_WEBHOOK_FILE" "shared-resource-webhook"
     update_manager_yaml "$MANAGER_FILE"
 fi
 
@@ -482,9 +478,9 @@ update_related_images "$MANIFEST_BAESES_FILE"
 
 update_manager_kustomization "$MANAGER_KUSTOMIZATION_FILE"
 
-# Update shared resource daemonset files
-update_generic_k8s_resource_images "$SHARED_RESOURCE_DAEMONSET_FILE" "shared-resource"
-update_generic_k8s_resource_images "$SHARED_RESOURCE_WEBHOOK_FILE" "shared-resource-webhook"
+# The shared resource operand images are passed to the operator through manager.yaml
+# (IMAGE_SHARED_RESOURCE_*), so config/sharedresource is intentionally not updated here:
+# changing it would force a rebuild of the operator image.
 
 # Update manager.yaml file
 update_manager_yaml "$MANAGER_FILE"

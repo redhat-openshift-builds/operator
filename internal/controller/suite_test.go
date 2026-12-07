@@ -19,8 +19,10 @@ package controller
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -113,6 +115,14 @@ var _ = BeforeSuite(func(ctx SpecContext) {
 	// TODO: Make manifest paths a field on the respective reconciler.
 	common.SharedResourceManifestPath = filepath.Join("..", "..", "config", "sharedresource")
 	common.NetworkPolicyManifestPath = filepath.Join("..", "..", "config", "networkpolicies")
+	// In production the operand images come from the operator's environment; the manifests only carry placeholders.
+	for _, env := range []string{
+		common.SharedResourceImageControllerEnv,
+		common.SharedResourceImageNodeDriverRegistrarEnv,
+		common.SharedResourceImageWebhookEnv,
+	} {
+		Expect(os.Setenv(env, "registry.example.com/"+strings.ToLower(env)+"@sha256:0")).To(Succeed())
+	}
 	Expect(opBuildReconciler.SetupWithManager(mgr)).To(Succeed())
 
 	// Create namespace where operands are deployed. Manifestival does a check for existence.
