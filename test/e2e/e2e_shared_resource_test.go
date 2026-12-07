@@ -45,7 +45,7 @@ var _ = Describe("Shared Resource CSI Driver test", Ordered, Label("e2e"), Label
 
 		foundHostpath := false
 		for _, c := range ds.Spec.Template.Spec.Containers {
-			if c.Name == "hostpath" {
+			if c.Name == "shared-resource-csi-driver" {
 				Expect(c.WorkingDir).To(Equal("/run/csi-data-dir"))
 
 				if c.SecurityContext != nil && c.SecurityContext.ReadOnlyRootFilesystem != nil {
@@ -183,7 +183,7 @@ var _ = Describe("Shared Resource CSI Driver test", Ordered, Label("e2e"), Label
 	})
 
 	Context("CSI driver workingDir functionality", func() {
-		It("should have correct workingDir set for hostpath container", func(ctx SpecContext) {
+		It("should have correct workingDir set for shared-resource-csi-driver container", func(ctx SpecContext) {
 			By("Finding a CSI driver pod")
 			pods := &corev1.PodList{}
 			Expect(kubeClient.List(ctx, pods, client.InNamespace("openshift-builds"), client.MatchingLabels{
@@ -195,21 +195,21 @@ var _ = Describe("Shared Resource CSI Driver test", Ordered, Label("e2e"), Label
 			csiNamespace := pods.Items[0].Namespace
 
 			By("Verifying the working directory is set correctly")
-			pwd, err := utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "hostpath", "pwd")
+			pwd, err := utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "shared-resource-csi-driver", "pwd")
 			Expect(err).NotTo(HaveOccurred())
 			Expect(pwd).To(Equal("/run/csi-data-dir"), "CSI driver should start in /run/csi-data-dir")
 
 			By("Verifying write permissions in the working directory")
 			testFile := "/run/csi-data-dir/test-write-" + randomString(8)
-			_, err = utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "hostpath", "touch", testFile)
+			_, err = utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "shared-resource-csi-driver", "touch", testFile)
 			Expect(err).NotTo(HaveOccurred(), "Should be able to create files in workingDir")
 
 			By("Verifying the test file exists")
-			_, err = utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "hostpath", "ls", testFile)
+			_, err = utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "shared-resource-csi-driver", "ls", testFile)
 			Expect(err).NotTo(HaveOccurred(), "Test file should exist")
 
 			By("Cleaning up test file")
-			_, err = utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "hostpath", "rm", testFile)
+			_, err = utils.ExecViaKubectlInContainer(csiPodName, csiNamespace, "shared-resource-csi-driver", "rm", testFile)
 			Expect(err).NotTo(HaveOccurred(), "Should be able to remove test file")
 		})
 	})

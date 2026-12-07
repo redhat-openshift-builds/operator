@@ -6,6 +6,7 @@ import (
 
 	"github.com/manifestival/manifestival"
 	appsv1 "k8s.io/api/apps/v1"
+	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
 	"k8s.io/client-go/kubernetes/scheme"
 	"sigs.k8s.io/controller-runtime/pkg/controller/controllerutil"
@@ -111,4 +112,37 @@ func filterOutTLSArgs(args []string) []string {
 		}
 	}
 	return filtered
+}
+
+// InjectContainerImages is a Manifestival transformer that sets the image of containers in Deployments and
+// DaemonSets. The images map is keyed by container name. Containers without an entry, or with an empty
+// image, keep the image from the manifest. Init containers are not changed.
+func InjectContainerImages(images map[string]string) manifestival.Transformer {
+	setImages := func(containers []corev1.Container) {
+		for i := range containers {
+			if image := images[containers[i].Name]; image != "" {
+				containers[i].Image = image
+			}
+		}
+	}
+
+	return func(u *unstructured.Unstructured) error {
+		switch u.GetKind() {
+		case "Deployment":
+			deployment := &appsv1.Deployment{}
+			if err := scheme.Scheme.Convert(u, deployment, nil); err != nil {
+				return err
+			}
+			setImages(deployment.Spec.Template.Spec.Containers)
+			return scheme.Scheme.Convert(deployment, u, nil)
+		case "DaemonSet":
+			daemonSet := &appsv1.DaemonSet{}
+			if err := scheme.Scheme.Convert(u, daemonSet, nil); err != nil {
+				return err
+			}
+			setImages(daemonSet.Spec.Template.Spec.Containers)
+			return scheme.Scheme.Convert(daemonSet, u, nil)
+		}
+		return nil
+	}
 }

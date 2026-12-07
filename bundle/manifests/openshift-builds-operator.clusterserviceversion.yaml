@@ -546,6 +546,12 @@ spec:
                         value: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel10@sha256:6d75c6aeb1d800e838914370f51d870895e9695d7d142217fde98a56b6641d45
                       - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK
                         value: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel10@sha256:17925fb748c3cb5f4b63ab1325af5737d536957ff7213ceeacd7e019e6c75fe8
+                      - name: IMAGE_SHARED_RESOURCE_CONTROLLER
+                        value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel10@sha256:4a21cb77a6763920d9e6e1be3925d81a04056edfb3460b10342bdbf7043cf50d
+                      - name: IMAGE_SHARED_RESOURCE_WEBHOOK
+                        value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel10@sha256:ad6d55bb758b44aab5614ea0e721dc87f26ace2f5c5f62fb411871009e8979b1
+                      - name: IMAGE_SHARED_RESOURCE_NODE_DRIVER_REGISTRAR
+                        value: registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9@sha256:f94e2e21bb13248391e902e543e9a6fdb637070128ec9c68a0e06da43b5a3bf6
                     image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:0f44829f4b4bea2a331471fc1144931613435b17d06b01a7053f8f343d475635
                     imagePullPolicy: Always
                     livenessProbe:
