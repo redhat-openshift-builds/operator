@@ -585,7 +585,7 @@ spec:
                       - name: IMAGE_SHARED_RESOURCE_CONTROLLER
                         value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:fba905e8094a5aa9bedae8f7792cf5eb85867c001a57c3a57264e7884b92b13c
                       - name: IMAGE_SHARED_RESOURCE_WEBHOOK
-                        value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:f19faf7a4ed6f8d3e08de36422fdf9b730083f6116dd5aa973ba77d53adcfd07
+                        value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:e6a6f15dd30b62a2cdd244f4a7aed6467c40880431bd99da622bae13ed510e55
                       - name: IMAGE_SHARED_RESOURCE_NODE_DRIVER_REGISTRAR
                         value: registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9@sha256:0202261cbf19ccba0c4e245837f4ba94f2e6681dd72868a82606c1ecf5fb25c1
                     image: registry.redhat.io/openshift-builds/openshift-builds-rhel9-operator@sha256:a42f0d3d2c9733d6d48fc088e231602939ab71c293b1babe4cf13b07cad3e545
@@ -925,7 +925,7 @@ spec:
       name: OPENSHIFT_BUILDS_WAITER
     - image: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel9@sha256:9c212e0d9639d3323e06741561c5a836f703f8dd166578fe9720038cd6af52d7
       name: OPENSHIFT_BUILDS_WEBHOOK
-    - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:f19faf7a4ed6f8d3e08de36422fdf9b730083f6116dd5aa973ba77d53adcfd07
+    - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:e6a6f15dd30b62a2cdd244f4a7aed6467c40880431bd99da622bae13ed510e55
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE_WEBHOOK
     - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:fba905e8094a5aa9bedae8f7792cf5eb85867c001a57c3a57264e7884b92b13c
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE
