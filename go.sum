@@ -547,8 +547,8 @@ github.com/stretchr/testify v1.8.4/go.mod h1:sz/lmYIOXD/1dqDmKjjqLyZ2RngseejIcXl
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/tektoncd/operator v0.82.0 h1:sQ3xwYJyV7KqA+6J2WnpNUIyCOKn1cRT/X082VW5JrE=
-github.com/tektoncd/operator v0.82.0/go.mod h1:d43oDwa5IPw+S8CL8tOvnXRwK6NuKiMv1gfU5YCdsoc=
+github.com/tektoncd/operator v0.82.1 h1:rmHIVPdgyR7X0m76oec3a6cxzLOGUWNAo6lTabt9MEA=
+github.com/tektoncd/operator v0.82.1/go.mod h1:GbZVuQO9YL896BAtG02e4mAzdNXnQzHAaIRTua09h2Y=
 github.com/tektoncd/pipeline v1.19.0 h1:Ub+Hcf9at88+CZ8HPv6dMDnHEa4hMqSv7Z68ZJB0CIM=
 github.com/tektoncd/pipeline v1.19.0/go.mod h1:k5qBPdKuxAAP0XjdXrVENPvVLLCAkRfS2s+2ubJD4Pc=
 github.com/tektoncd/pruner v0.4.4 h1:KC8enQbnAz6/E/Z6fnpJCnkCXXGTjnyCldrWuAb3d9Q=
