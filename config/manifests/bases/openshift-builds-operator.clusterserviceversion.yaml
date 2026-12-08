@@ -101,7 +101,7 @@ spec:
       name: OPENSHIFT_BUILDS_WEBHOOK
     - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:e6a6f15dd30b62a2cdd244f4a7aed6467c40880431bd99da622bae13ed510e55
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE_WEBHOOK
-    - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:fba905e8094a5aa9bedae8f7792cf5eb85867c001a57c3a57264e7884b92b13c
+    - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:a1adfabfa77d3f530878cd806a867529cde108172e873d7df7787ad1476e9f5b
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE
     - image: registry.redhat.io/openshift4/ose-csi-node-driver-registrar-rhel9@sha256:0202261cbf19ccba0c4e245837f4ba94f2e6681dd72868a82606c1ecf5fb25c1
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE_NODE_REGISTRAR

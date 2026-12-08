@@ -83,7 +83,7 @@ spec:
           - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK
             value: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel9@sha256:9c212e0d9639d3323e06741561c5a836f703f8dd166578fe9720038cd6af52d7
           - name: IMAGE_SHARED_RESOURCE_CONTROLLER
-            value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:fba905e8094a5aa9bedae8f7792cf5eb85867c001a57c3a57264e7884b92b13c
+            value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel9@sha256:a1adfabfa77d3f530878cd806a867529cde108172e873d7df7787ad1476e9f5b
           - name: IMAGE_SHARED_RESOURCE_WEBHOOK
             value: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel9@sha256:e6a6f15dd30b62a2cdd244f4a7aed6467c40880431bd99da622bae13ed510e55
           - name: IMAGE_SHARED_RESOURCE_NODE_DRIVER_REGISTRAR
