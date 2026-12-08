@@ -579,7 +579,7 @@ spec:
                 - name: PLATFORM
                   value: openshift
                 - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD
-                  value: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel9@sha256:9e973f3468b1d5f7c208716090588fafdee0d3857e51c483dbc2a293772db9e7
+                  value: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel9@sha256:347c940785732eb99e45fa77b5c8c5d7cdeb8d36a87eed8d624aa5aee05c775f
                 - name: IMAGE_SHIPWRIGHT_GIT_CONTAINER_IMAGE
                   value: registry.redhat.io/openshift-builds/openshift-builds-git-cloner-rhel9@sha256:6643b611f5a20b958f0cbd1d4b4979a2b2e009cf765109f2ff7e797805e156b1
                 - name: IMAGE_SHIPWRIGHT_IMAGE_PROCESSING_CONTAINER_IMAGE
@@ -921,7 +921,7 @@ spec:
   relatedImages:
     - image: registry.redhat.io/openshift-builds/openshift-builds-rhel9-operator@sha256:e731e18cde9a2b7e0d1e07d35b8564e0de000b1d70e5d3f5c91a0a8509fd84f6
       name: OPENSHIFT_BUILDS_OPERATOR
-    - image: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel9@sha256:9e973f3468b1d5f7c208716090588fafdee0d3857e51c483dbc2a293772db9e7
+    - image: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel9@sha256:347c940785732eb99e45fa77b5c8c5d7cdeb8d36a87eed8d624aa5aee05c775f
       name: OPENSHIFT_BUILDS_CONTROLLER
     - image: registry.redhat.io/openshift-builds/openshift-builds-git-cloner-rhel9@sha256:6643b611f5a20b958f0cbd1d4b4979a2b2e009cf765109f2ff7e797805e156b1
       name: OPENSHIFT_BUILDS_GIT_CLONER
