@@ -69,7 +69,7 @@ func (r *ShipwrightBuildReconciler) SetupWithManager(mgr ctrl.Manager) error {
 
 	// Remove runAsUser and runAsGroup from a Deployment container's security context
 	// Insert Openshift Service CA annotations in service and CRD
-	// Inject TLS args into shipwright-build-webhook
+	// Inject TLS args into shipwright-build-webhook, and shorten the BuildRun CRD descriptions
 	if r.Manifest, err = r.Manifest.Transform(
 		common.RemoveRunAsUserRunAsGroup,
 		common.InjectAnnotations(
@@ -87,6 +87,9 @@ func (r *ShipwrightBuildReconciler) SetupWithManager(mgr ctrl.Manager) error {
 			},
 		),
 		common.InjectTLSArgsIntoContainer("shipwright-build-webhook", r.TLSMinVersion, r.TLSCipherSuites, r.TLSCurves),
+		// The BuildRun CRD is still over the last-applied annotation limit after the Shipwright operator
+		// truncates descriptions to 50 characters, so shorten them further here.
+		common.TruncateCRDDescriptions(common.ShipwrightBuildRunCRDDescriptionMaxLength, common.ShipwrightBuildRunCRDName),
 	); err != nil {
 		return err
 	}

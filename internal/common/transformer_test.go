@@ -1,10 +1,14 @@
 package common_test
 
 import (
+	"encoding/json"
+	"path/filepath"
+
 	"github.com/manifestival/manifestival"
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
 	"github.com/redhat-openshift-builds/operator/internal/common"
+	shipwrightcommon "github.com/shipwright-io/operator/pkg/common"
 	appsv1 "k8s.io/api/apps/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
@@ -442,5 +446,92 @@ var _ = Describe("InjectContainerImages", Label("transformer"), func() {
 
 		Expect(common.InjectContainerImages(images)(object)).To(Succeed())
 		Expect(object).To(Equal(before))
+	})
+})
+
+var _ = Describe("TruncateCRDDescriptions", Label("transformer"), func() {
+	newCRD := func(name string) *unstructured.Unstructured {
+		return &unstructured.Unstructured{Object: map[string]any{
+			"apiVersion": "apiextensions.k8s.io/v1",
+			"kind":       "CustomResourceDefinition",
+			"metadata":   map[string]any{"name": name},
+			"spec": map[string]any{
+				"description": "a very long description at the top of the spec",
+				"versions": []any{
+					map[string]any{"schema": map[string]any{"properties": map[string]any{
+						// A schema property that is itself called "description" is a map, not text.
+						"description": map[string]any{"type": "string", "description": "describes the description property"},
+						"unicode":     map[string]any{"description": "ééééééééééééééééééé"},
+					}}},
+				},
+			},
+		}}
+	}
+
+	It("should truncate descriptions at any depth in the named CRD", func() {
+		crd := newCRD("buildruns.shipwright.io")
+		Expect(common.TruncateCRDDescriptions(10, "buildruns.shipwright.io")(crd)).To(Succeed())
+
+		spec := crd.Object["spec"].(map[string]any)
+		Expect(spec["description"]).To(Equal("a very lon"))
+		props := spec["versions"].([]any)[0].(map[string]any)["schema"].(map[string]any)["properties"].(map[string]any)
+		Expect(props["description"].(map[string]any)["description"]).To(Equal("describes "))
+		Expect(props["description"].(map[string]any)["type"]).To(Equal("string"))
+	})
+
+	It("should not split multi-byte characters", func() {
+		crd := newCRD("buildruns.shipwright.io")
+		Expect(common.TruncateCRDDescriptions(5, "buildruns.shipwright.io")(crd)).To(Succeed())
+
+		props := crd.Object["spec"].(map[string]any)["versions"].([]any)[0].(map[string]any)["schema"].(map[string]any)["properties"].(map[string]any)
+		Expect(props["unicode"].(map[string]any)["description"]).To(Equal("ééééé"))
+	})
+
+	It("should leave other CRDs and other kinds alone", func() {
+		other := newCRD("builds.shipwright.io")
+		before := other.DeepCopy()
+		Expect(common.TruncateCRDDescriptions(10, "buildruns.shipwright.io")(other)).To(Succeed())
+		Expect(other).To(Equal(before))
+
+		deployment := &unstructured.Unstructured{Object: map[string]any{
+			"apiVersion": "apps/v1", "kind": "Deployment",
+			"metadata": map[string]any{"name": "buildruns.shipwright.io"},
+			"spec":     map[string]any{"description": "kept in full"},
+		}}
+		Expect(common.TruncateCRDDescriptions(3, "buildruns.shipwright.io")(deployment)).To(Succeed())
+		Expect(deployment.Object["spec"].(map[string]any)["description"]).To(Equal("kept in full"))
+	})
+})
+
+// The API server limits all annotations on an object to 262144 bytes, and applying a CRD client-side stores a
+// copy of the CRD in the last-applied annotation. The Shipwright CRDs have been growing with every release, so
+// this fails before a bump ships a CRD that the cluster would reject.
+var _ = Describe("Shipwright CRD size", Label("transformer"), func() {
+	const annotationLimit = 262144
+	const headroom = 12000 // room for the other annotations and for growth
+
+	It("should keep every CRD under the annotation limit after truncation", func() {
+		manifest, err := manifestival.NewManifest(filepath.Join("..", "..", "config", "shipwright", "build", "release"))
+		Expect(err).NotTo(HaveOccurred())
+
+		// The same truncations the operator applies: ours first, then the Shipwright operator's own.
+		transformed, err := manifest.Transform(
+			common.TruncateCRDDescriptions(common.ShipwrightBuildRunCRDDescriptionMaxLength, common.ShipwrightBuildRunCRDName),
+			shipwrightcommon.TruncateCRDFieldTransformer("description", 50),
+		)
+		Expect(err).NotTo(HaveOccurred())
+
+		checked := 0
+		for _, resource := range transformed.Resources() {
+			if resource.GetKind() != "CustomResourceDefinition" {
+				continue
+			}
+			encoded, err := json.Marshal(resource.Object)
+			Expect(err).NotTo(HaveOccurred())
+			Expect(len(encoded)).To(BeNumerically("<", annotationLimit-headroom),
+				"CRD %s is %d bytes; it must stay well under the %d byte annotation limit", resource.GetName(), len(encoded), annotationLimit)
+			checked++
+		}
+		Expect(checked).To(BeNumerically(">=", len(common.ShipwrightBuildCRDNames)))
 	})
 })
