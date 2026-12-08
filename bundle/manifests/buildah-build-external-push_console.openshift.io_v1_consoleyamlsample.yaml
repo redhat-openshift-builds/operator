@@ -3,8 +3,8 @@ kind: ConsoleYAMLSample
 metadata:
   name: buildah-build-external-push
 spec:
-  description: A sample Build using the buildah ClusterBuildStrategy, which runs
-    the build in a user namespace, and pushes the built image to an external registry
+  description: A sample Build using the buildah ClusterBuildStrategy, which runs the
+    build in a user namespace, and pushes the built image to an external registry
   snippet: false
   targetResource:
     apiVersion: shipwright.io/v1beta1
