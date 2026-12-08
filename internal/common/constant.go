@@ -17,6 +17,16 @@ const (
 	ShipwrightWebhookCertSecretName        = "shipwright-build-webhook-cert"
 )
 
+const (
+	// ShipwrightBuildRunCRDName is the largest Shipwright CRD. Applying it client-side stores a copy of it in the
+	// last-applied annotation, which the API server limits to 262144 bytes in total.
+	ShipwrightBuildRunCRDName = "buildruns.shipwright.io"
+	// ShipwrightBuildRunCRDDescriptionMaxLength is how far the descriptions in the BuildRun CRD are truncated.
+	// The Shipwright operator already truncates every CRD to 50 characters, which leaves the v0.22.0 BuildRun
+	// CRD at about 271 KB, over the limit. 30 characters brings it to about 229 KB.
+	ShipwrightBuildRunCRDDescriptionMaxLength = 30
+)
+
 var (
 	ShipwrightBuildManifestPath         = filepath.Join("config", "shipwright", "build", "release")
 	ShipwrightBuildStrategyManifestPath = filepath.Join("config", "shipwright", "build", "strategy")

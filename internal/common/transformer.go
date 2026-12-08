@@ -146,3 +146,36 @@ func InjectContainerImages(images map[string]string) manifestival.Transformer {
 		return nil
 	}
 }
+
+// TruncateCRDDescriptions is a Manifestival transformer that truncates every "description" string in the named
+// CustomResourceDefinitions to maxLength characters. Other CRDs are left alone.
+func TruncateCRDDescriptions(maxLength int, crdNames ...string) manifestival.Transformer {
+	return func(u *unstructured.Unstructured) error {
+		if u.GetKind() != "CustomResourceDefinition" || !slices.Contains(crdNames, u.GetName()) {
+			return nil
+		}
+		truncateDescriptions(u.Object, maxLength)
+		return nil
+	}
+}
+
+// truncateDescriptions walks a decoded manifest and shortens every "description" string. It cuts on
+// character boundaries so that multi-byte characters are never split.
+func truncateDescriptions(node any, maxLength int) {
+	switch value := node.(type) {
+	case map[string]any:
+		for key, child := range value {
+			if description, ok := child.(string); ok && key == "description" {
+				if runes := []rune(description); len(runes) > maxLength {
+					value[key] = string(runes[:maxLength])
+				}
+				continue
+			}
+			truncateDescriptions(child, maxLength)
+		}
+	case []any:
+		for _, child := range value {
+			truncateDescriptions(child, maxLength)
+		}
+	}
+}
