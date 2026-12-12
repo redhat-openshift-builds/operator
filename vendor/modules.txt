@@ -298,11 +298,12 @@ github.com/spf13/cobra
 # github.com/spf13/pflag v1.1.0
 ## explicit; go 1.12
 github.com/spf13/pflag
-# github.com/tektoncd/operator v0.82.0
+# github.com/tektoncd/operator v0.82.1
 ## explicit; go 1.27.3
 github.com/tektoncd/operator/pkg/apis/operator/v1alpha1
 github.com/tektoncd/operator/pkg/client/clientset/versioned/scheme
 github.com/tektoncd/operator/pkg/client/clientset/versioned/typed/operator/v1alpha1
+github.com/tektoncd/operator/pkg/client/injection/dynamic
 github.com/tektoncd/operator/pkg/common
 github.com/tektoncd/operator/pkg/reconciler/openshift
 # github.com/tektoncd/pipeline v1.19.0
