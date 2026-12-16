@@ -53,7 +53,7 @@ spec:
               memory: 20Mi
           terminationMessagePolicy: FallbackToLogsOnError
         - name: hostpath
-          image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel10@sha256:c85bc8a58418cade3c2b0f2ad408c2d72539bad01fdd5415220259d37ff589f8
+          image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel10@sha256:644f7a1bb1c14b67393b90da8b35ab848443376e0e85adeaf9a2c8e9b317154f
           # for development purposes; eventually switch to IfNotPresent
           imagePullPolicy: IfNotPresent
           workingDir: /run/csi-data-dir
