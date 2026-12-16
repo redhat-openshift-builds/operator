@@ -81,7 +81,7 @@ spec:
           - name: IMAGE_SHIPWRIGHT_WAITER_CONTAINER_IMAGE
             value: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel10@sha256:be838ba31e2e7a757a97ea1d31b88c68e27cdd9181e077acba3518623782ce37
           - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK
-            value: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel10@sha256:8adfbfad7e0049d89f3f8add3be02c8bded6d174f27ea425fb2364e14c46c877
+            value: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel10@sha256:ea69f481cd5543a149b86300e294a7f093dd55d258e9a3da801832bc28cbb69a
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
