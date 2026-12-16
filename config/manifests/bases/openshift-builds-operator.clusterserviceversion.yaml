@@ -95,7 +95,7 @@ spec:
       name: OPENSHIFT_BUILDS_IMAGE_PROCESSING
     - image: registry.redhat.io/openshift-builds/openshift-builds-image-bundler-rhel10@sha256:be3393b06ca02a8fb1bf191cb4eef73abd5ca1fa722f9a49e172f29be045e79f
       name: OPENSHIFT_BUILDS_IMAGE_BUNDLER
-    - image: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel10@sha256:be838ba31e2e7a757a97ea1d31b88c68e27cdd9181e077acba3518623782ce37
+    - image: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel10@sha256:996fe65d4e88fe8fb1aeb55093d4392404e8645c8b35c510c193c5cd23628b7f
       name: OPENSHIFT_BUILDS_WAITER
     - image: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel10@sha256:ea69f481cd5543a149b86300e294a7f093dd55d258e9a3da801832bc28cbb69a
       name: OPENSHIFT_BUILDS_WEBHOOK
