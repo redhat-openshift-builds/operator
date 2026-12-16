@@ -89,7 +89,7 @@ spec:
       name: OPENSHIFT_BUILDS_OPERATOR
     - image: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel10@sha256:43b38f3d0724ef52b3217412fe050d131f6336c40a0cf585e312f5a28a7418b8
       name: OPENSHIFT_BUILDS_CONTROLLER
-    - image: registry.redhat.io/openshift-builds/openshift-builds-git-cloner-rhel10@sha256:11af45474b86c2c78dbb8ece542860ce13b68cacba0234a3009e83ebb9d81804
+    - image: registry.redhat.io/openshift-builds/openshift-builds-git-cloner-rhel10@sha256:90c96e944173a58e76393ad8c070871994a78f4df3f32d121c6f6bd39d162723
       name: OPENSHIFT_BUILDS_GIT_CLONER
     - image: registry.redhat.io/openshift-builds/openshift-builds-image-processing-rhel10@sha256:c128140ff264f18adddc09ddb15651a8a3a762636fdb1d75a619589a42db3ad7
       name: OPENSHIFT_BUILDS_IMAGE_PROCESSING
