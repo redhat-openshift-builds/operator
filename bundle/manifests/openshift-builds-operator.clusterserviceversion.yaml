@@ -835,7 +835,7 @@ spec:
       name: OPENSHIFT_BUILDS_WAITER
     - image: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel10@sha256:8adfbfad7e0049d89f3f8add3be02c8bded6d174f27ea425fb2364e14c46c877
       name: OPENSHIFT_BUILDS_WEBHOOK
-    - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel10@sha256:cdd17a76ad854305514ca7a74083ea244125d511c7c17b23fdb93dceb6c560f2
+    - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel10@sha256:a8638f8cc190561d050c998b8b57e7fe40570a52b0e308dcd4441fe91971025e
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE_WEBHOOK
     - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-rhel10@sha256:c85bc8a58418cade3c2b0f2ad408c2d72539bad01fdd5415220259d37ff589f8
       name: OPENSHIFT_BUILDS_SHARED_RESOURCE

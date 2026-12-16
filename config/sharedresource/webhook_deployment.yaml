@@ -21,7 +21,7 @@ spec:
         name: shared-resource-csi-driver-webhook
     spec:
       containers:
-      - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel10@sha256:cdd17a76ad854305514ca7a74083ea244125d511c7c17b23fdb93dceb6c560f2
+      - image: registry.redhat.io/openshift-builds/openshift-builds-shared-resource-webhook-rhel10@sha256:a8638f8cc190561d050c998b8b57e7fe40570a52b0e308dcd4441fe91971025e
         imagePullPolicy: IfNotPresent
         name: shared-resource-csi-driver-webhook
         args:
