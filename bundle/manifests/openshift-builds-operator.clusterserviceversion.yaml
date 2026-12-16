@@ -36,7 +36,7 @@ metadata:
     categories: Developer Tools, Integration & Delivery
     certified: "true"
     containerImage: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator
-    createdAt: "2026-12-15T11:33:24Z"
+    createdAt: "2026-12-16T11:54:20Z"
     description: Builds for Red Hat OpenShift is a framework for building container images on Kubernetes.
     features.operators.openshift.io/cnf: "false"
     features.operators.openshift.io/cni: "false"
@@ -722,7 +722,7 @@ spec:
                         value: registry.redhat.io/openshift-builds/openshift-builds-waiters-rhel10@sha256:996fe65d4e88fe8fb1aeb55093d4392404e8645c8b35c510c193c5cd23628b7f
                       - name: IMAGE_SHIPWRIGHT_SHIPWRIGHT_BUILD_WEBHOOK
                         value: registry.redhat.io/openshift-builds/openshift-builds-webhook-rhel10@sha256:ea69f481cd5543a149b86300e294a7f093dd55d258e9a3da801832bc28cbb69a
-                    image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:c54d986ba1babdf254190ae6487396e0f81d07d5c6fea102e23faa7c1c7388ae
+                    image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:bf8f30c5f8eee5a28e632a92ac30b4ea26433de81998ce0d2895995d6116f3ad
                     imagePullPolicy: Always
                     livenessProbe:
                       httpGet:
@@ -821,7 +821,7 @@ spec:
     name: Red Hat
     url: https://www.redhat.com
   relatedImages:
-    - image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:c54d986ba1babdf254190ae6487396e0f81d07d5c6fea102e23faa7c1c7388ae
+    - image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:bf8f30c5f8eee5a28e632a92ac30b4ea26433de81998ce0d2895995d6116f3ad
       name: OPENSHIFT_BUILDS_OPERATOR
     - image: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel10@sha256:b8bd32fc0970dc4bc2420403fafc769357dbcfd481c2da711edd719daf980b61
       name: OPENSHIFT_BUILDS_CONTROLLER

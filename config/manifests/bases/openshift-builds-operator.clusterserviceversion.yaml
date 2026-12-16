@@ -85,7 +85,7 @@ spec:
     name: Red Hat
     url: https://www.redhat.com
   relatedImages:
-    - image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:c54d986ba1babdf254190ae6487396e0f81d07d5c6fea102e23faa7c1c7388ae
+    - image: registry.redhat.io/openshift-builds/openshift-builds-rhel10-operator@sha256:bf8f30c5f8eee5a28e632a92ac30b4ea26433de81998ce0d2895995d6116f3ad
       name: OPENSHIFT_BUILDS_OPERATOR
     - image: registry.redhat.io/openshift-builds/openshift-builds-controller-rhel10@sha256:b8bd32fc0970dc4bc2420403fafc769357dbcfd481c2da711edd719daf980b61
       name: OPENSHIFT_BUILDS_CONTROLLER
