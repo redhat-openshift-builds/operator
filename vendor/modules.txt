@@ -214,7 +214,7 @@ github.com/onsi/gomega/types
 github.com/openshift-pipelines/pipelines-as-code/pkg/configutil
 github.com/openshift-pipelines/pipelines-as-code/pkg/params/settings
 github.com/openshift-pipelines/pipelines-as-code/pkg/vcshost
-# github.com/openshift/api v0.0.0-20261201194038-3fb08047bd22
+# github.com/openshift/api v0.0.0-20261218162120-4e7beddeee61
 ## explicit; go 1.26.0
 github.com/openshift/api/config/v1
 github.com/openshift/api/config/v1alpha1
@@ -223,7 +223,7 @@ github.com/openshift/api/security/v1
 # github.com/openshift/apiserver-library-go v0.0.0-20261105191743-7aae4f33b4b4
 ## explicit; go 1.26.0
 github.com/openshift/apiserver-library-go/pkg/securitycontextconstraints/util/sort
-# github.com/openshift/client-go v0.0.0-20261117110410-e591d492769c
+# github.com/openshift/client-go v0.0.0-20261218164314-e5b10d028de2
 ## explicit; go 1.26.0
 github.com/openshift/client-go/config/applyconfigurations/config/v1
 github.com/openshift/client-go/config/applyconfigurations/config/v1alpha1
