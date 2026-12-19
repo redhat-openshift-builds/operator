@@ -11,7 +11,7 @@ require (
 	github.com/openshift/api v0.0.0-20261201194038-3fb08047bd22
 	github.com/openshift/client-go v0.0.0-20261117110410-e591d492769c
 	github.com/openshift/service-ca-operator v0.0.0-20240621184327-1f7d6472fea3
-	github.com/shipwright-io/build v0.22.0
+	github.com/shipwright-io/build v0.22.1
 	github.com/shipwright-io/operator v0.20.0
 	github.com/tektoncd/operator v0.82.0
 	k8s.io/api v0.37.3
