@@ -11,7 +11,7 @@ require (
 	github.com/openshift/api v0.0.0-20261201194038-3fb08047bd22
 	github.com/openshift/client-go v0.0.0-20261117110410-e591d492769c
 	github.com/openshift/service-ca-operator v0.0.0-20240621184327-1f7d6472fea3
-	github.com/shipwright-io/build v0.22.0
+	github.com/shipwright-io/build v0.22.2
 	github.com/shipwright-io/operator v0.20.0
 	github.com/tektoncd/operator v0.82.0
 	k8s.io/api v0.37.3
@@ -113,7 +113,7 @@ require (
 	go.yaml.in/yaml/v2 v2.4.5 // indirect
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/mod v0.43.0 // indirect
-	golang.org/x/net v0.63.0 // indirect
+	golang.org/x/net v0.64.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
