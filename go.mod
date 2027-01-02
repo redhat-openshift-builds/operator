@@ -142,7 +142,7 @@ require (
 )
 
 replace (
-	github.com/tektoncd/tekton-kueue => github.com/konflux-ci/tekton-kueue v0.4.0
+	github.com/tektoncd/tekton-kueue => github.com/konflux-ci/tekton-kueue v0.5.0
 	k8s.io/client-go => k8s.io/client-go v0.37.3
 )
 

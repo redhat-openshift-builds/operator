@@ -314,8 +314,8 @@ github.com/tektoncd/pipeline/pkg/spire/config
 ## explicit; go 1.26.10
 github.com/tektoncd/pruner/pkg/config
 github.com/tektoncd/pruner/pkg/metrics
-# github.com/tektoncd/tekton-kueue v0.5.0 => github.com/konflux-ci/tekton-kueue v0.4.0
-## explicit; go 1.26.4
+# github.com/tektoncd/tekton-kueue v0.5.0 => github.com/konflux-ci/tekton-kueue v0.5.0
+## explicit; go 1.27.3
 github.com/tektoncd/tekton-kueue/pkg/common
 github.com/tektoncd/tekton-kueue/pkg/config
 # github.com/tektoncd/triggers v0.38.0
@@ -1420,6 +1420,6 @@ sigs.k8s.io/structured-merge-diff/v6/value
 # sigs.k8s.io/yaml v1.6.0
 ## explicit; go 1.22
 sigs.k8s.io/yaml
-# github.com/tektoncd/tekton-kueue => github.com/konflux-ci/tekton-kueue v0.4.0
+# github.com/tektoncd/tekton-kueue => github.com/konflux-ci/tekton-kueue v0.5.0
 # k8s.io/client-go => k8s.io/client-go v0.37.3
 # sigs.k8s.io/controller-runtime/pkg/envtest/printer => sigs.k8s.io/controller-runtime v0.13.2
